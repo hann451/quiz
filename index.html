@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>クイズ学習アプリ</title>
+//fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans JP', sans-serif; background: #f0f4f8; color: #333; min-height: 100vh; }
+  .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+  .header h1 { font-size: 1.2rem; font-weight: 700; }
+  .user-info { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+  .user-info img { width: 32px; height: 32px; border-radius: 50%; border: 2px solid white; }
+  .btn { padding: 8px 18px; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 0.9rem; font-weight: 500; transition: all 0.2s; }
+  .btn-primary { background: #667eea; color: white; }
+  .btn-primary:hover { background: #5a6fd6; transform: translateY(-1px); }
+  .btn-secondary { background: #e2e8f0; color: #555; }
+  .btn-secondary:hover { background: #cbd5e0; }
+  .btn-success { background: #48bb78; color: white; }
+  .btn-success:hover { background: #38a169; }
+  .btn-danger { background: #fc8181; color: white; }
+  .btn-danger:hover { background: #f56565; }
+  .btn-warning { background: #f6ad55; color: white; }
+  .btn-warning:hover { background: #ed8936; }
+  .btn-google { background: white; color: #333; border: 1px solid #ddd; display: flex; align-items: center; gap: 10px; padding: 12px 24px; font-size: 1rem; }
+  .btn-google:hover { background: #f8f8f8; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .btn-logout { background: rgba(255,255,255,0.2); color: white; padding: 6px 14px; font-size: 0.8rem; }
+  .btn-logout:hover { background: rgba(255,255,255,0.3); }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px 16px; }
+  .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+  .card h2 { font-size: 1.1rem; color: #444; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+  .login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+  .login-card { background: white; border-radius: 20px; padding: 48px 40px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.2); max-width: 400px; width: 90%; }
+  .login-card h1 { font-size: 1.8rem; color: #333; margin-bottom: 8px; }
+  .login-card p { color: #888; margin-bottom: 32px; font-size: 0.95rem; }
+  .login-logo { font-size: 3rem; margin-bottom: 16px; }
+  input[type="file"], input[type="number"], input[type="text"], select { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-family: inherit; font-size: 0.95rem; transition: border 0.2s; background: white; }
+  input:focus, select:focus { outline: none; border-color: #667eea; }
+  label { display: block; font-size: 0.9rem; color: #666; margin-bottom: 6px; font-weight: 500; }
+  .form-row { margin-bottom: 16px; }
+  .form-row-inline { display: flex; gap: 12px; flex-wrap: wrap; }
+  .form-row-inline .form-row { flex: 1; min-width: 150px; }
+  .folder-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .folder-tag { background: #eef2ff; color: #667eea; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 0.9rem; border: 2px solid transparent; transition: all 0.2s; }
+  .folder-tag:hover, .folder-tag.active { background: #667eea; color: white; border-color: #667eea; }
+  .file-list { display: flex; flex-direction: column; gap: 8px; }
+  .file-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #f8f9ff; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: all 0.2s; }
+  .file-item:hover, .file-item.active { background: #eef2ff; border-color: #667eea; }
+  .file-item-info { font-size: 0.95rem; }
+  .file-item-meta { font-size: 0.78rem; color: #888; margin-top: 3px; }
+  .quiz-question { font-size: 1.15rem; font-weight: 500; line-height: 1.7; padding: 20px; background: #f8f9ff; border-radius: 10px; margin-bottom: 20px; border-left: 4px solid #667eea; }
+  .quiz-answer { font-size: 1rem; line-height: 1.7; padding: 16px 20px; background: #f0fff4; border-radius: 10px; margin-bottom: 20px; border-left: 4px solid #48bb78; display: none; }
+  .quiz-answer.show { display: block; }
+  .quiz-progress { font-size: 0.85rem; color: #888; text-align: center; margin-bottom: 16px; }
+  .progress-bar { width: 100%; height: 6px; background: #e2e8f0; border-radius: 3px; margin-bottom: 16px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 3px; transition: width 0.3s; }
+  .judge-buttons { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+  .judge-buttons .btn { padding: 14px 32px; font-size: 1rem; border-radius: 10px; }
+  .score-display { text-align: center; padding: 20px; }
+  .score-number { font-size: 3rem; font-weight: 700; color: #667eea; }
+  .score-label { color: #888; font-size: 0.9rem; margin-top: 4px; }
+  .wrong-list { list-style: none; }
+  .wrong-item { padding: 14px 16px; border-left: 3px solid #fc8181; background: #fff5f5; border-radius: 0 8px 8px 0; margin-bottom: 10px; }
+  .wrong-q { font-weight: 500; font-size: 0.95rem; margin-bottom: 6px; }
+  .wrong-a { font-size: 0.88rem; color: #666; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; margin-right: 6px; }
+  .tag-group { background: #eef2ff; color: #667eea; }
+  .tag-num { background: #f0fff4; color: #38a169; }
+  .section-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tab-btn { padding: 8px 18px; border-radius: 20px; border: 2px solid #e2e8f0; background: white; color: #666; cursor: pointer; font-family: inherit; font-size: 0.9rem; font-weight: 500; transition: all 0.2s; }
+  .tab-btn.active { border-color: #667eea; background: #667eea; color: white; }
+  .upload-zone { border: 2px dashed #cbd5e0; border-radius: 10px; padding: 30px; text-align: center; cursor: pointer; transition: all 0.2s; color: #888; }
+  .upload-zone:hover { border-color: #667eea; background: #f8f9ff; color: #667eea; }
+  .upload-zone.dragover { border-color: #667eea; background: #eef2ff; }
+  .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+  .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 0.9rem; }
+  .alert-info { background: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; }
+  .alert-success { background: #f0fff4; color: #276749; border: 1px solid #c6f6d5; }
+  .alert-warning { background: #fffaf0; color: #744210; border: 1px solid #fbd38d; }
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+  .number-range { display: flex; align-items: center; gap: 8px; }
+  .number-range span { color: #888; font-size: 0.9rem; }
+  .number-range input { flex: 1; }
+  @media print {
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    body { background: white; }
+    .card { box-shadow: none; border: 1px solid #eee; page-break-inside: avoid; }
+  }
+  .print-only { display: none; }
+  .loading { text-align: center; padding: 40px; color: #888; }
+  .spinner { width: 40px; height: 40px; border: 4px solid #e2e8f0; border-top-color: #667eea; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty-state { text-align: center; padding: 40px 20px; color: #aaa; }
+  .empty-state-icon { font-size: 3rem; margin-bottom: 12px; }
+  .checkbox-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .checkbox-label { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; background: white; }
+  .checkbox-label:hover { border-color: #667eea; }
+  .checkbox-label input { display: none; }
+  .checkbox-label.checked { background: #eef2ff; border-color: #667eea; color: #667eea; font-weight: 500; }
+  .quiz-number-badge { display: inline-block; background: #667eea; color: white; border-radius: 50%; width: 28px; height: 28px; line-height: 28px; text-align: center; font-size: 0.8rem; margin-right: 8px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- ログイン画面 -->
+<div id="loginPage" class="login-page">
+  <div class="login-card">
+    <div class="login-logo">📚</div>
+    <h1>クイズ学習アプリ</h1>
+    <p>Googleアカウントでログインして<br>どのデバイスからでも学習できます</p>
+    <button class="btn btn-google" onclick="loginWithGoogle()" style="margin: 0 auto;">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66
